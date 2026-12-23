@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ordersaathi
+      POSTGRES_USER: ordersaathi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-locally}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://ordersaathi:${POSTGRES_PASSWORD:-change-me-locally}@db:5432/ordersaathi
+      COOKIE_SECURE: "false"
+    depends_on:
+      - db
+volumes:
+  pgdata:

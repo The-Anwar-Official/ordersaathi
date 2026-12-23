@@ -1,0 +1,15 @@
+[
+  "tests/test_ordersaathi.py::test_cancelled_order_only_refunds",
+  "tests/test_ordersaathi.py::test_cross_business_isolation",
+  "tests/test_ordersaathi.py::test_customer_crud_search_and_duplicate_warning",
+  "tests/test_ordersaathi.py::test_dashboard_calculations",
+  "tests/test_ordersaathi.py::test_health",
+  "tests/test_ordersaathi.py::test_order_create_balance_and_number",
+  "tests/test_ordersaathi.py::test_payments_overpayment_refund_and_idempotency",
+  "tests/test_ordersaathi.py::test_protected_routes_require_login",
+  "tests/test_ordersaathi.py::test_register_login_logout",
+  "tests/test_ordersaathi.py::test_search_filter_pagination_overdue",
+  "tests/test_ordersaathi.py::test_status_transitions",
+  "tests/test_ordersaathi.py::test_validation_and_csrf",
+  "tests/test_ordersaathi.py::test_whatsapp_message"
+]
