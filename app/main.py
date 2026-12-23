@@ -24,7 +24,8 @@ from .schemas import (TRANSITIONS, BusinessIn, CustomerIn, LoginIn, OrderIn,
 from .security import hash_password, new_token, token_hash, verify_password
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
-COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
+COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() in (
+    "1", "true", "yes")
 SESSION_DAYS = 30
 
 app = FastAPI(title="OrderSaathi", version="1.0.0",
