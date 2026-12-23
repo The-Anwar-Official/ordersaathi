@@ -121,6 +121,29 @@ deploy instead of auto-creating tables.
 5. Back up the database on a schedule (e.g. `pg_dump` daily) and test a
    restore before onboarding real shops.
 
+## Deploy on Vercel (free)
+
+OrderSaathi runs on Vercel's free Hobby plan as a Python serverless
+function (`api/index.py` + `vercel.json` are already in the repo).
+
+1. In Vercel, **Add New → Project** and import this GitHub repository.
+   Framework preset: **Other**. Leave the build command empty.
+2. Before deploying, add these **Environment Variables** in the Vercel
+   dashboard (Project → Settings → Environment Variables). Secrets go
+   there only — never in code or GitHub:
+   - `DATABASE_URL` — free PostgreSQL connection string (e.g. Neon or
+     Supabase free tier; use the pooled string if offered).
+   - `COOKIE_SECURE=1` — cookies only over HTTPS.
+3. Click **Deploy**, then open the live URL and check
+   `GET /api/health` returns `{"status":"ok",...}`.
+4. Register your shop account on the live URL.
+
+> ⚠️ **Data-reset warning:** if `DATABASE_URL` is not set, the app
+> falls back to SQLite in Vercel's `/tmp`, which is **ephemeral** —
+> all data (accounts, customers, orders, payments) **resets on cold
+> starts and redeploys**. That fallback is only for a first look.
+> For real use, always set `DATABASE_URL` to a free Postgres.
+
 ## API
 
 Interactive docs at `/docs` when running. Main endpoints:
