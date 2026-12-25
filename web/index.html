@@ -37,6 +37,11 @@ input,textarea{caret-color:var(--accent)}
 .masthead h1 em{font-style:normal}
 .masthead p{margin:6px 0 0;color:var(--muted);max-width:46ch}
 #bizName{font-family:var(--mono);font-size:.9rem;color:var(--cool);font-variant-numeric:tabular-nums}
+.topRight{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.langSwitch{display:flex;gap:2px;padding:3px;background:var(--paper3);border:1px solid var(--rule);border-radius:8px}
+.langSwitch button{background:none;border:1px solid transparent;border-radius:5px;padding:5px 10px;cursor:pointer;color:var(--muted);font-size:.9rem;font-weight:500}
+.langSwitch button:hover{color:var(--ink)}
+.langSwitch button[aria-pressed="true"]{background:var(--paper2);border-color:var(--rule2);color:var(--accent)}
 nav{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0 24px;padding:6px;background:var(--paper3);border:1px solid var(--rule);border-radius:10px;width:fit-content;max-width:100%}
 nav button{background:none;border:1px solid transparent;border-radius:6px;padding:8px 16px;cursor:pointer;color:var(--muted);font-weight:500;transition:background-color var(--dur) var(--ease),color var(--dur) var(--ease)}
 nav button:hover{color:var(--ink)}
@@ -48,6 +53,7 @@ nav button[aria-current]{background:var(--paper2);border-color:var(--rule2);colo
 .sub{color:var(--muted);margin:0 0 22px}
 .grid{display:grid;grid-template-columns:1fr;gap:28px}
 @media(min-width:860px){.grid{grid-template-columns:1.55fr 1fr}}
+.tablewrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
 th{font-weight:500;text-align:left;color:var(--muted);border-bottom:1px solid var(--rule2);padding:8px 10px 8px 0;font-size:.9rem}
 td{border-bottom:1px solid var(--rule);padding:12px 10px 12px 0;vertical-align:top;color:var(--ink2)}
@@ -67,6 +73,10 @@ input::placeholder,textarea::placeholder{color:oklch(58% .01 250)}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px color-mix(in oklab,var(--accent) 35%,transparent)}
 input[type=checkbox]{accent-color:var(--accent)}
 textarea{min-height:72px;resize:vertical}
+.pwWrap{position:relative}
+.pwWrap input{padding-right:76px}
+.pwToggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:var(--paper2);border:1px solid var(--rule2);border-radius:5px;color:var(--muted);padding:4px 10px;font-size:.85rem;cursor:pointer}
+.pwToggle:hover{color:var(--accent);border-color:var(--accent)}
 .btn{display:inline-block;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);border-radius:6px;padding:11px 20px;font-weight:600;cursor:pointer;transition:background-color var(--dur) var(--ease),transform var(--dur) var(--ease)}
 .btn:hover{background:oklch(86% .15 80)}
 .btn:active{transform:translateY(1px)}
@@ -78,10 +88,10 @@ textarea{min-height:72px;resize:vertical}
 .error{color:var(--bad);min-height:1.4em;margin:0}
 .notice{border:1px solid var(--rule);border-radius:10px;padding:16px;background:var(--paper3);color:var(--ink2)}
 .empty{color:var(--muted);padding:24px 0}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
-@media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
-.stat{background:var(--paper3);padding:20px 18px}
-.stat b{font-family:var(--mono);font-weight:400;font-size:clamp(1.7rem,4.5vw,2.4rem);letter-spacing:-.03em;line-height:1;display:block;color:var(--ink);font-variant-numeric:tabular-nums slashed-zero}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+@media(min-width:720px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{background:var(--paper3);padding:20px 18px;min-width:0}
+.stat b{font-family:var(--mono);font-weight:400;font-size:clamp(1.7rem,4.5vw,2.4rem);letter-spacing:-.03em;line-height:1;display:block;color:var(--ink);font-variant-numeric:tabular-nums slashed-zero;overflow-wrap:anywhere}
 .stat span{color:var(--muted);font-size:.92rem;display:block;margin-top:8px}
 a{color:var(--ink);text-decoration-color:var(--rule2);text-underline-offset:.18em;transition:color var(--dur) var(--ease)}
 a:hover{color:var(--accent);text-decoration-color:var(--accent)}
@@ -90,24 +100,58 @@ a:hover{color:var(--accent);text-decoration-color:var(--accent)}
 @media(min-width:720px){.filters{grid-template-columns:2fr 1fr auto auto;align-items:center}}
 small{color:var(--muted)}
 strong{color:var(--ink)}
-@media(max-width:560px){.wrap{padding:20px 12px 56px}nav{width:100%}nav button{flex:1;padding:8px 6px;font-size:.92rem}td,th{padding-right:6px}}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;display:grid;gap:8px;width:min(480px,calc(100vw - 24px))}
+.toast{border:1px solid var(--rule2);border-radius:10px;padding:13px 16px;background:var(--paper2);color:var(--ink);box-shadow:0 12px 34px rgb(0 0 0/.45);cursor:pointer;animation:rise .3s var(--ease);font-weight:500;overflow-wrap:anywhere}
+.toast.ok{border-color:color-mix(in oklab,var(--ok) 60%,transparent);background:var(--ok-soft)}
+.toast.bad{border-color:color-mix(in oklab,var(--bad) 60%,transparent);background:var(--bad-soft)}
+@media(max-width:560px){
+  .wrap{padding:20px 12px 56px}
+  .masthead{align-items:flex-start}
+  .topRight{width:100%;justify-content:flex-start}
+  nav{width:100%}nav button{flex:1 1 30%;padding:8px 6px;font-size:.92rem}
+  .sheet{padding:18px 14px}
+  .stat{padding:14px 12px}.stat b{font-size:1.4rem}.stat span{font-size:.85rem}
+  td,th{padding-right:6px}
+  /* 360px mobile: list tables become cards, label left, value right */
+  table.cards,table.cards tbody,table.cards tr,table.cards td{display:block;width:100%}
+  table.cards thead{display:none}
+  table.cards tr{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:var(--paper3)}
+  table.cards td{border:none;padding:3px 0;display:flex;justify-content:space-between;gap:14px;text-align:right}
+  table.cards td::before{content:attr(data-label);color:var(--muted);text-align:left;font-size:.88rem;flex:none}
+  table.cards td.num{white-space:normal}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="masthead">
-    <div class="brand"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="10" fill="oklch(13.5% .007 250)" stroke="oklch(44% .012 250)"/><circle cx="23" cy="23" r="11" fill="none" stroke="oklch(82% .15 80)" stroke-width="2.5"/><circle cx="23" cy="23" r="3.2" fill="oklch(82% .15 80)"/><path d="M23 12v-4M23 38v-4M12 23H8M38 23h-4" stroke="oklch(77% .12 245)" stroke-width="2.5" stroke-linecap="round"/></svg><div><h1>Order<em>Saathi</em></h1><p id="tagline">Your shop's order book — orders, payments, delivery dates.</p></div></div>
-    <div class="row"><span id="bizName"></span><button class="btn quiet small hidden" id="logoutBtn">Log out</button></div>
+    <div class="brand"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="10" fill="oklch(13.5% .007 250)" stroke="oklch(44% .012 250)"/><circle cx="23" cy="23" r="11" fill="none" stroke="oklch(82% .15 80)" stroke-width="2.5"/><circle cx="23" cy="23" r="3.2" fill="oklch(82% .15 80)"/><path d="M23 12v-4M23 38v-4M12 23H8M38 23h-4" stroke="oklch(77% .12 245)" stroke-width="2.5" stroke-linecap="round"/></svg><div><h1>Order<em>Saathi</em></h1><p id="tagline" data-i18n="tagline">Your shop's order book — orders, payments, delivery dates.</p></div></div>
+    <div class="topRight">
+      <div class="langSwitch" role="group" aria-label="Language / भाषा / Bhasha">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
+        <button type="button" data-lang="roman" aria-pressed="false">Roman</button>
+      </div>
+      <button type="button" class="btn quiet small" id="topLogin" data-i18n="login">Log in</button>
+      <button type="button" class="btn small" id="topRegister" data-i18n="register">Register</button>
+      <span id="bizName"></span>
+      <button type="button" class="btn quiet small hidden" id="logoutBtn" data-i18n="logout">Log out</button>
+    </div>
   </header>
 
   <section id="authView" class="sheet" style="margin-top:22px;max-width:520px">
     <h2 id="authTitle">Log in</h2>
-    <p class="sub">For tailors, boutiques, printing and repair shops.</p>
+    <p class="sub" data-i18n="authSub">For tailors, boutiques, printing and repair shops.</p>
     <form id="authForm">
-      <label id="bizField" class="hidden">Shop / business name<input id="authBiz" autocomplete="organization"></label>
-      <label>Email<input id="authEmail" type="email" required autocomplete="email"></label>
-      <label>Password<input id="authPass" type="password" required minlength="8" autocomplete="current-password"></label>
+      <label id="bizField" class="hidden"><span data-i18n="bizNameLabel">Shop / business name</span><input id="authBiz" autocomplete="organization"></label>
+      <label><span data-i18n="email">Email</span><input id="authEmail" type="email" required autocomplete="email"></label>
+      <label><span data-i18n="password">Password</span>
+        <span class="pwWrap"><input id="authPass" type="password" required minlength="8" autocomplete="current-password">
+        <button type="button" class="pwToggle" data-target="authPass">Show</button></span></label>
+      <label id="confirmField" class="hidden"><span data-i18n="confirmPassword">Type password again</span>
+        <span class="pwWrap"><input id="authPass2" type="password" minlength="8" autocomplete="new-password">
+        <button type="button" class="pwToggle" data-target="authPass2">Show</button></span></label>
       <p class="error" id="authError" role="alert"></p>
       <button class="btn" id="authSubmit">Log in</button>
     </form>
@@ -116,108 +160,311 @@ strong{color:var(--ink)}
 
   <div id="appView" class="hidden">
     <nav aria-label="Main">
-      <button data-view="dashboard" aria-current="page">Today</button>
-      <button data-view="orders">Orders</button>
-      <button data-view="customers">Customers</button>
-      <button data-view="newOrder">New order</button>
-      <button data-view="settings">Shop settings</button>
+      <button data-view="dashboard" aria-current="page" data-i18n="navToday">Today</button>
+      <button data-view="orders" data-i18n="navOrders">Orders</button>
+      <button data-view="customers" data-i18n="navCustomers">Customers</button>
+      <button data-view="newOrder" data-i18n="navNewOrder">New order</button>
+      <button data-view="settings" data-i18n="navSettings">Shop settings</button>
     </nav>
     <p class="error" id="appError" role="alert"></p>
 
     <section id="view-dashboard" class="sheet">
-      <h2>Today at the shop</h2><p class="sub" id="todayLine"></p>
+      <h2 data-i18n="dashTitle">Today at the shop</h2><p class="sub" id="todayLine"></p>
       <div class="stats" id="stats"></div>
       <div class="grid" style="margin-top:20px">
-        <section><h3>Coming deliveries</h3><div id="upcoming"></div></section>
-        <section><h3>Recently updated</h3><div id="recent"></div></section>
+        <section><h3 data-i18n="comingDeliveries">Coming deliveries</h3><div id="upcoming"></div></section>
+        <section><h3 data-i18n="recentUpdated">Recently updated</h3><div id="recent"></div></section>
       </div>
     </section>
 
     <section id="view-orders" class="sheet hidden">
-      <h2>Orders</h2><p class="sub">Search by customer, phone, order number or item.</p>
+      <h2 data-i18n="navOrders">Orders</h2><p class="sub" data-i18n="ordersSub">Search by customer, phone, order number or item.</p>
       <div class="filters">
-        <input id="orderSearch" type="search" placeholder="Search orders" aria-label="Search orders">
+        <input id="orderSearch" type="search" data-i18n-ph="searchOrders" placeholder="Search orders" aria-label="Search orders">
         <select id="orderStatus" aria-label="Filter by status">
-          <option value="">All statuses</option><option>New</option><option>In Progress</option>
+          <option value="" data-i18n="allStatuses">All statuses</option><option>New</option><option>In Progress</option>
           <option>Ready</option><option>Delivered</option><option>Cancelled</option>
         </select>
-        <label class="row" style="font-weight:400"><input type="checkbox" id="orderOverdue" style="width:auto"> Overdue only</label>
-        <button class="btn small" id="orderFilterBtn">Show</button>
+        <label class="row" style="font-weight:400"><input type="checkbox" id="orderOverdue" style="width:auto"> <span data-i18n="overdueOnly">Overdue only</span></label>
+        <button class="btn small" id="orderFilterBtn" data-i18n="showBtn">Show</button>
       </div>
       <div id="orderList"></div>
       <div class="row" style="margin-top:14px">
-        <button class="btn quiet small" id="prevPage">Previous</button>
+        <button class="btn quiet small" id="prevPage" data-i18n="prev">Previous</button>
         <span id="pageInfo"></span>
-        <button class="btn quiet small" id="nextPage">Next</button>
+        <button class="btn quiet small" id="nextPage" data-i18n="next">Next</button>
       </div>
     </section>
 
     <section id="view-orderDetail" class="sheet hidden"></section>
 
     <section id="view-customers" class="sheet hidden">
-      <h2>Customers</h2><p class="sub">Search by name or phone number.</p>
-      <div class="filters"><input id="custSearch" type="search" placeholder="Search customers" aria-label="Search customers">
-      <button class="btn small" id="custSearchBtn">Search</button></div>
+      <h2 data-i18n="navCustomers">Customers</h2><p class="sub" data-i18n="custSub">Search by name or phone number.</p>
+      <div class="filters"><input id="custSearch" type="search" data-i18n-ph="searchCustomers" placeholder="Search customers" aria-label="Search customers">
+      <button class="btn small" id="custSearchBtn" data-i18n="search">Search</button></div>
       <div id="custList"></div>
-      <h3 style="margin-top:26px">Add a customer</h3>
+      <h3 style="margin-top:26px" data-i18n="addCustomer">Add a customer</h3>
       <form id="custForm" style="margin-top:12px;max-width:480px">
-        <label>Name<input id="custName" required></label>
-        <label>Phone<input id="custPhone" required inputmode="tel" placeholder="98765 43210"></label>
-        <label>Email (optional)<input id="custEmail" type="email"></label>
-        <label>Notes<textarea id="custNotes"></textarea></label>
+        <label><span data-i18n="name">Name</span><input id="custName" required></label>
+        <label><span data-i18n="phone">Phone</span><input id="custPhone" required inputmode="tel" placeholder="98765 43210"></label>
+        <label><span data-i18n="emailOpt">Email (optional)</span><input id="custEmail" type="email"></label>
+        <label><span data-i18n="notes">Notes</span><textarea id="custNotes"></textarea></label>
         <p class="error" id="custError"></p>
-        <button class="btn">Save customer</button>
+        <button class="btn" data-i18n="saveCustomer">Save customer</button>
       </form>
     </section>
 
     <section id="view-newOrder" class="sheet hidden">
-      <h2>New order</h2><p class="sub">Measurements and specifications stay with the order.</p>
+      <h2 data-i18n="navNewOrder">New order</h2><p class="sub" data-i18n="newOrderSub">Measurements and specifications stay with the order.</p>
       <form id="orderForm" style="max-width:560px">
-        <label>Customer<select id="ordCustomer" required></select></label>
-        <label>What is the order?<input id="ordTitle" required placeholder="Blouse stitching"></label>
-        <label>Category<input id="ordCategory" placeholder="Stitching / Printing / Repair"></label>
-        <label>Measurements / specifications<textarea id="ordSpecs" placeholder="Chest 36, waist 30, sleeve 11…"></textarea></label>
+        <label><span data-i18n="customer">Customer</span><select id="ordCustomer" required></select></label>
+        <label><span data-i18n="whatOrder">What is the order?</span><input id="ordTitle" required data-i18n-ph="whatOrderPh" placeholder="Blouse stitching"></label>
+        <label><span data-i18n="category">Category</span><input id="ordCategory" data-i18n-ph="categoryPh" placeholder="Stitching / Printing / Repair"></label>
+        <label><span data-i18n="specs">Measurements / specifications</span><textarea id="ordSpecs" data-i18n-ph="specsPh" placeholder="Chest 36, waist 30, sleeve 11…"></textarea></label>
         <div class="row">
-          <label style="flex:1">Quantity<input id="ordQty" type="number" min="1" value="1" required></label>
-          <label style="flex:1">Price per piece (₹)<input id="ordUnit" type="number" min="0" step="0.01" value="0" required></label>
+          <label style="flex:1;min-width:130px"><span data-i18n="quantity">Quantity</span><input id="ordQty" type="number" min="1" value="1" required></label>
+          <label style="flex:1;min-width:130px"><span data-i18n="pricePerPiece">Price per piece (₹)</span><input id="ordUnit" type="number" min="0" step="0.01" value="0" required></label>
         </div>
         <div class="row">
-          <label style="flex:1">Advance received (₹)<input id="ordAdvance" type="number" min="0" step="0.01" value="0"></label>
-          <label style="flex:1">Delivery date<input id="ordDelivery" type="date"></label>
+          <label style="flex:1;min-width:130px"><span data-i18n="advance">Advance received (₹)</span><input id="ordAdvance" type="number" min="0" step="0.01" value="0"></label>
+          <label style="flex:1;min-width:130px"><span data-i18n="deliveryDate">Delivery date</span><input id="ordDelivery" type="date"></label>
         </div>
-        <label>Notes<textarea id="ordNotes"></textarea></label>
+        <label><span data-i18n="notes">Notes</span><textarea id="ordNotes"></textarea></label>
         <p class="error" id="ordError"></p>
-        <button class="btn">Save order</button>
+        <button class="btn" data-i18n="saveOrder">Save order</button>
       </form>
     </section>
 
     <section id="view-settings" class="sheet hidden">
-      <h2>Shop settings</h2><p class="sub">Shown on customer messages.</p>
+      <h2 data-i18n="navSettings">Shop settings</h2><p class="sub" data-i18n="settingsSub">Shown on customer messages.</p>
       <form id="bizForm" style="max-width:480px">
-        <label>Shop name<input id="setName" required></label>
-        <label>Phone<input id="setPhone"></label>
-        <label>Address<textarea id="setAddress"></textarea></label>
-        <button class="btn">Save settings</button>
+        <label><span data-i18n="shopName">Shop name</span><input id="setName" required></label>
+        <label><span data-i18n="phone">Phone</span><input id="setPhone"></label>
+        <label><span data-i18n="address">Address</span><textarea id="setAddress"></textarea></label>
+        <button class="btn" data-i18n="saveSettings">Save settings</button>
         <p class="error" id="setError"></p>
       </form>
     </section>
   </div>
 </div>
-
+<div id="toasts" aria-live="polite"></div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Exact money for bills/tables; compact money only on dashboard cards. */
 const inr=v=>"₹"+Number(v).toLocaleString("en-IN",{minimumFractionDigits:2});
-let registerMode=false,page=1,business=null;
+function compactINR(v){
+  const n=Number(v),sign=n<0?"-":"",a=Math.abs(n);
+  const fmt=(x,s)=>sign+"₹"+(Math.round(x*10)/10).toString().replace(/\.0$/,"")+s;
+  if(a>=1e7)return fmt(a/1e7,"Cr");
+  if(a>=1e5)return fmt(a/1e5,"L");
+  if(a>=1e3)return fmt(a/1e3,"K");
+  return inr(v);
+}
+
+const T={
+en:{tagline:"Your shop's order book — orders, payments, delivery dates.",login:"Log in",register:"Register",logout:"Log out",
+authSub:"For tailors, boutiques, printing and repair shops.",bizNameLabel:"Shop / business name",email:"Email",password:"Password",
+confirmPassword:"Type password again",show:"Show",hide:"Hide",createTitle:"Create your shop account",createAccount:"Create account",
+newShop:"New shop? Create your account",haveAccount:"Already have an account? Log in",
+navToday:"Today",navOrders:"Orders",navCustomers:"Customers",navNewOrder:"New order",navSettings:"Shop settings",
+dashTitle:"Today at the shop",activeOrders:"active orders",readyDeliver:"ready to deliver",overdue:"overdue",balanceCollect:"balance to collect",
+comingDeliveries:"Coming deliveries",recentUpdated:"Recently updated",
+ordersSub:"Search by customer, phone, order number or item.",searchOrders:"Search orders",allStatuses:"All statuses",overdueOnly:"Overdue only",
+showBtn:"Show",prev:"Previous",next:"Next",pageInfo:"Page {page} · {total} orders",
+custSub:"Search by name or phone number.",searchCustomers:"Search customers",search:"Search",addCustomer:"Add a customer",name:"Name",phone:"Phone",
+emailOpt:"Email (optional)",notes:"Notes",saveCustomer:"Save customer",noCustomers:"No customers yet. Add your first customer below.",
+thName:"Name",thPhone:"Phone",thNotes:"Notes",
+newOrderSub:"Measurements and specifications stay with the order.",customer:"Customer",whatOrder:"What is the order?",whatOrderPh:"Blouse stitching",
+category:"Category",categoryPh:"Stitching / Printing / Repair",specs:"Measurements / specifications",specsPh:"Chest 36, waist 30, sleeve 11…",
+quantity:"Quantity",pricePerPiece:"Price per piece (₹)",advance:"Advance received (₹)",deliveryDate:"Delivery date",saveOrder:"Save order",
+addCustomerFirst:"Add a customer first",
+settingsSub:"Shown on customer messages.",shopName:"Shop name",address:"Address",saveSettings:"Save settings",
+thOrder:"Order",thCustomer:"Customer",thStatus:"Status",thDelivery:"Delivery",thBalance:"Balance",noOrders:"No orders here yet.",
+stNew:"New",stProgress:"In Progress",stReady:"Ready",stDelivered:"Delivered",stCancelled:"Cancelled",
+qtyPrice:"Quantity × price",orderTotal:"Order total",paid:"Paid",balanceDue:"Balance due",payments:"Payments",
+thDate:"Date",thMethod:"Method",thReference:"Reference",thAmount:"Amount",noPayments:"No payments recorded yet.",
+recordPayment:"Record payment (₹) — use minus for a refund",method:"Method",savePayment:"Save payment",moveOrder:"Move order",
+noFurther:"No further steps.",msgCustomer:"Message the customer",openWhatsApp:"Open in WhatsApp",
+waNote:"WhatsApp opens with the message ready — you press send.",noPhoneWa:"No phone number for WhatsApp.",
+backOrders:"Back to orders",archiveOrder:"Archive order",archiveConfirm:"Archive this order?",
+done:"✓ Done",fail:"✕ Not done",doneCustomer:"Customer saved",doneOrder:"Order saved",donePayment:"Payment saved",
+doneStatus:"Order moved to {status}",doneArchive:"Order archived",doneSettings:"Settings saved",doneLogin:"Welcome back",
+doneRegister:"Account created",doneLogout:"Logged out",
+dupPhone:"Saved. Note: another customer already has this phone number.",
+pwMismatch:"Passwords do not match. Please type the same password again.",
+genericError:"Something went wrong. Please try again.",networkError:"No internet connection. Check your network and try again.",
+mCash:"Cash",mUPI:"UPI",mCard:"Card",mBank:"Bank transfer"},
+hi:{tagline:"आपकी दुकान की ऑर्डर बुक — ऑर्डर, पेमेंट, डिलीवरी की तारीख़।",login:"लॉग इन",register:"रजिस्टर",logout:"लॉग आउट",
+authSub:"दर्ज़ी, बुटीक, प्रिंटिंग और रिपेयर दुकानों के लिए।",bizNameLabel:"दुकान / व्यवसाय का नाम",email:"ईमेल",password:"पासवर्ड",
+confirmPassword:"पासवर्ड फिर से लिखें",show:"दिखाएँ",hide:"छिपाएँ",createTitle:"अपनी दुकान का अकाउंट बनाएँ",createAccount:"अकाउंट बनाएँ",
+newShop:"नई दुकान? अपना अकाउंट बनाएँ",haveAccount:"पहले से अकाउंट है? लॉग इन करें",
+navToday:"आज",navOrders:"ऑर्डर",navCustomers:"ग्राहक",navNewOrder:"नया ऑर्डर",navSettings:"दुकान सेटिंग",
+dashTitle:"आज दुकान पर",activeOrders:"चालू ऑर्डर",readyDeliver:"डिलीवरी के लिए तैयार",overdue:"देरी वाले",balanceCollect:"लेना बाकी",
+comingDeliveries:"आने वाली डिलीवरी",recentUpdated:"हाल में बदले गए",
+ordersSub:"ग्राहक, फ़ोन, ऑर्डर नंबर या सामान से खोजें।",searchOrders:"ऑर्डर खोजें",allStatuses:"सभी स्थिति",overdueOnly:"सिर्फ़ देरी वाले",
+showBtn:"दिखाएँ",prev:"पिछला",next:"अगला",pageInfo:"पेज {page} · {total} ऑर्डर",
+custSub:"नाम या फ़ोन नंबर से खोजें।",searchCustomers:"ग्राहक खोजें",search:"खोजें",addCustomer:"ग्राहक जोड़ें",name:"नाम",phone:"फ़ोन",
+emailOpt:"ईमेल (वैकल्पिक)",notes:"नोट",saveCustomer:"ग्राहक सेव करें",noCustomers:"अभी कोई ग्राहक नहीं। नीचे पहला ग्राहक जोड़ें।",
+thName:"नाम",thPhone:"फ़ोन",thNotes:"नोट",
+newOrderSub:"नाप और जानकारी ऑर्डर के साथ रहती है।",customer:"ग्राहक",whatOrder:"ऑर्डर क्या है?",whatOrderPh:"ब्लाउज़ सिलाई",
+category:"श्रेणी",categoryPh:"सिलाई / प्रिंटिंग / रिपेयर",specs:"नाप / जानकारी",specsPh:"छाती 36, कमर 30, बाँह 11…",
+quantity:"मात्रा",pricePerPiece:"एक का दाम (₹)",advance:"एडवांस मिला (₹)",deliveryDate:"डिलीवरी की तारीख़",saveOrder:"ऑर्डर सेव करें",
+addCustomerFirst:"पहले ग्राहक जोड़ें",
+settingsSub:"ग्राहक के संदेश पर दिखता है।",shopName:"दुकान का नाम",address:"पता",saveSettings:"सेटिंग सेव करें",
+thOrder:"ऑर्डर",thCustomer:"ग्राहक",thStatus:"स्थिति",thDelivery:"डिलीवरी",thBalance:"बाकी",noOrders:"यहाँ अभी कोई ऑर्डर नहीं।",
+stNew:"नया",stProgress:"काम चल रहा है",stReady:"तैयार",stDelivered:"डिलीवर हो गया",stCancelled:"रद्द",
+qtyPrice:"मात्रा × दाम",orderTotal:"ऑर्डर कुल",paid:"मिला",balanceDue:"बाकी लेना",payments:"पेमेंट",
+thDate:"तारीख़",thMethod:"तरीका",thReference:"संदर्भ",thAmount:"रकम",noPayments:"अभी कोई पेमेंट दर्ज नहीं।",
+recordPayment:"पेमेंट दर्ज करें (₹) — रिफ़ंड के लिए माइनस लगाएँ",method:"तरीका",savePayment:"पेमेंट सेव करें",moveOrder:"ऑर्डर आगे बढ़ाएँ",
+noFurther:"आगे कोई चरण नहीं।",msgCustomer:"ग्राहक को संदेश",openWhatsApp:"WhatsApp में खोलें",
+waNote:"WhatsApp संदेश तैयार करके खुलता है — भेजना आपको दबाना है।",noPhoneWa:"WhatsApp के लिए फ़ोन नंबर नहीं है।",
+backOrders:"ऑर्डर पर वापस",archiveOrder:"ऑर्डर हटाएँ (आर्काइव)",archiveConfirm:"यह ऑर्डर आर्काइव करें?",
+done:"✓ हो गया",fail:"✕ नहीं हुआ",doneCustomer:"ग्राहक सेव हो गया",doneOrder:"ऑर्डर सेव हो गया",donePayment:"पेमेंट सेव हो गया",
+doneStatus:"ऑर्डर {status} हो गया",doneArchive:"ऑर्डर आर्काइव हो गया",doneSettings:"सेटिंग सेव हो गई",doneLogin:"वापस स्वागत है",
+doneRegister:"अकाउंट बन गया",doneLogout:"लॉग आउट हो गया",
+dupPhone:"सेव हो गया। ध्यान दें: इस फ़ोन नंबर का एक और ग्राहक पहले से है।",
+pwMismatch:"पासवर्ड एक जैसे नहीं हैं। वही पासवर्ड फिर से लिखें।",
+genericError:"कुछ गड़बड़ हो गई। फिर से कोशिश करें।",networkError:"इंटरनेट नहीं है। नेटवर्क देखकर फिर कोशिश करें।",
+mCash:"नकद",mUPI:"UPI",mCard:"कार्ड",mBank:"बैंक ट्रांसफ़र"},
+roman:{tagline:"Aapki dukaan ki order book — order, payment, delivery ki date.",login:"Log in",register:"Register",logout:"Log out",
+authSub:"Darzi, boutique, printing aur repair dukaanon ke liye.",bizNameLabel:"Dukaan / business ka naam",email:"Email",password:"Password",
+confirmPassword:"Password phir se likho",show:"Dikhao",hide:"Chhupao",createTitle:"Apni dukaan ka account banao",createAccount:"Account banao",
+newShop:"Nayi dukaan? Apna account banao",haveAccount:"Pehle se account hai? Log in karo",
+navToday:"Aaj",navOrders:"Order",navCustomers:"Customer",navNewOrder:"Naya order",navSettings:"Dukaan setting",
+dashTitle:"Aaj dukaan par",activeOrders:"chalu order",readyDeliver:"delivery ke liye taiyaar",overdue:"deri wale",balanceCollect:"lena baki",
+comingDeliveries:"Aane wali delivery",recentUpdated:"Haal me badle gaye",
+ordersSub:"Customer, phone, order number ya saaman se khojo.",searchOrders:"Order khojo",allStatuses:"Sab status",overdueOnly:"Sirf deri wale",
+showBtn:"Dikhao",prev:"Pichhla",next:"Agla",pageInfo:"Page {page} · {total} order",
+custSub:"Naam ya phone number se khojo.",searchCustomers:"Customer khojo",search:"Khojo",addCustomer:"Customer jodo",name:"Naam",phone:"Phone",
+emailOpt:"Email (optional)",notes:"Note",saveCustomer:"Customer save karo",noCustomers:"Abhi koi customer nahi. Neeche pehla customer jodo.",
+thName:"Naam",thPhone:"Phone",thNotes:"Note",
+newOrderSub:"Naap aur jaankari order ke saath rehti hai.",customer:"Customer",whatOrder:"Order kya hai?",whatOrderPh:"Blouse silai",
+category:"Category",categoryPh:"Silai / Printing / Repair",specs:"Naap / jaankari",specsPh:"Chhaati 36, kamar 30, baanh 11…",
+quantity:"Quantity",pricePerPiece:"Ek ka daam (₹)",advance:"Advance mila (₹)",deliveryDate:"Delivery ki date",saveOrder:"Order save karo",
+addCustomerFirst:"Pehle customer jodo",
+settingsSub:"Customer ke message par dikhta hai.",shopName:"Dukaan ka naam",address:"Pata",saveSettings:"Setting save karo",
+thOrder:"Order",thCustomer:"Customer",thStatus:"Status",thDelivery:"Delivery",thBalance:"Baki",noOrders:"Yahan abhi koi order nahi.",
+stNew:"Naya",stProgress:"Kaam chal raha hai",stReady:"Taiyaar",stDelivered:"Deliver ho gaya",stCancelled:"Cancel",
+qtyPrice:"Quantity × daam",orderTotal:"Order kul",paid:"Mila",balanceDue:"Baki lena",payments:"Payment",
+thDate:"Date",thMethod:"Tareeka",thReference:"Reference",thAmount:"Rakam",noPayments:"Abhi koi payment darj nahi.",
+recordPayment:"Payment darj karo (₹) — refund ke liye minus lagao",method:"Tareeka",savePayment:"Payment save karo",moveOrder:"Order aage badhao",
+noFurther:"Aage koi step nahi.",msgCustomer:"Customer ko message",openWhatsApp:"WhatsApp me kholo",
+waNote:"WhatsApp message taiyaar karke khulta hai — bhejna aapko dabana hai.",noPhoneWa:"WhatsApp ke liye phone number nahi hai.",
+backOrders:"Order par wapas",archiveOrder:"Order archive karo",archiveConfirm:"Yeh order archive karein?",
+done:"✓ Ho gaya",fail:"✕ Nahi hua",doneCustomer:"Customer save ho gaya",doneOrder:"Order save ho gaya",donePayment:"Payment save ho gaya",
+doneStatus:"Order {status} ho gaya",doneArchive:"Order archive ho gaya",doneSettings:"Setting save ho gayi",doneLogin:"Wapas swagat hai",
+doneRegister:"Account ban gaya",doneLogout:"Log out ho gaya",
+dupPhone:"Save ho gaya. Dhyaan do: is phone number ka ek aur customer pehle se hai.",
+pwMismatch:"Password ek jaise nahi hain. Wahi password phir se likho.",
+genericError:"Kuch gadbad ho gayi. Phir se koshish karo.",networkError:"Internet nahi hai. Network dekhkar phir koshish karo.",
+mCash:"Cash",mUPI:"UPI",mCard:"Card",mBank:"Bank transfer"}};
+let lang=localStorage.getItem("os_lang")||"en";
+if(!T[lang])lang="en";
+const t=k=>(T[lang]&&T[lang][k])||T.en[k]||k;
+const statusLabel=s=>({"New":t("stNew"),"In Progress":t("stProgress"),"Ready":t("stReady"),
+  "Delivered":t("stDelivered"),"Cancelled":t("stCancelled")}[s]||s);
+
+/* Backend messages are plain English sentences; translate the known ones so
+   the toast reason is always in the chosen language. Never show a raw code. */
+function localizeError(msg){
+  if(!msg||/^error\s*\d+$/i.test(msg.trim()))return t("genericError");
+  if(lang==="en")return msg;
+  const hi=lang==="hi";
+  const rules=[
+    [/^Email or password is incorrect/,hi?"ईमेल या पासवर्ड गलत है":"Email ya password galat hai"],
+    [/^An account with this email already exists/,hi?"इस ईमेल का अकाउंट पहले से है। लॉग इन करें":"Is email ka account pehle se hai. Log in karo"],
+    [/^Passwords do not match/,t("pwMismatch")],
+    [/^Please log in/,hi?"कृपया लॉग इन करें":"Kripya log in karo"],
+    [/^Session expired/,hi?"सेशन खत्म हो गया। फिर से लॉग इन करें":"Session khatm ho gaya. Phir se log in karo"],
+    [/^Enter a valid phone number/,hi?"सही फ़ोन नंबर लिखें":"Sahi phone number likho"],
+    [/^Enter a valid email address/,hi?"सही ईमेल लिखें":"Sahi email likho"],
+    [/^Advance payment cannot be more/,hi?"एडवांस ऑर्डर कुल से ज़्यादा नहीं हो सकता":"Advance order kul se zyada nahi ho sakta"],
+    [/^Payment amount cannot be zero/,hi?"पेमेंट रकम शून्य नहीं हो सकती":"Payment rakam zero nahi ho sakti"],
+    [/^Payment is more than the balance due \((.+)\)/,m=>hi?`पेमेंट बाकी रकम से ज़्यादा है (₹${m[1]})`:`Payment baki rakam se zyada hai (₹${m[1]})`],
+    [/^Refund cannot be more/,hi?"रिफ़ंड मिले पेमेंट से ज़्यादा नहीं हो सकता":"Refund mile payment se zyada nahi ho sakta"],
+    [/^This order is cancelled/,hi?"यह ऑर्डर रद्द है। सिर्फ़ रिफ़ंड दर्ज हो सकता है":"Yeh order cancel hai. Sirf refund darj ho sakta hai"],
+    [/^Order cannot move from (.+) to (.+)/,m=>hi?`ऑर्डर ${statusLabel(m[1])} से ${statusLabel(m[2])} नहीं जा सकता`:`Order ${statusLabel(m[1])} se ${statusLabel(m[2])} nahi ja sakta`],
+    [/^Order total cannot be less/,hi?"ऑर्डर कुल मिले पेमेंट से कम नहीं हो सकता":"Order kul mile payment se kam nahi ho sakta"],
+    [/^Customer not found/,hi?"ग्राहक नहीं मिला":"Customer nahi mila"],
+    [/^Order not found/,hi?"ऑर्डर नहीं मिला":"Order nahi mila"],
+    [/^Too many login attempts/,hi?"बहुत ज़्यादा कोशिशें। कुछ मिनट बाद फिर कोशिश करें":"Bahut zyada koshishein. Kuch minute baad phir koshish karo"],
+    [/^CSRF check failed/,hi?"पेज फिर से लोड करें":"Page phir se load karo"],
+    [/^Password must be at least (\d+) characters/,m=>hi?`पासवर्ड कम से कम ${m[1]} अक्षरों का होना चाहिए`:`Password kam se kam ${m[1]} characters ka hona chahiye`],
+    [/^Please fill in: (.+)/,m=>hi?`कृपया भरें: ${m[1]}`:`Kripya bharo: ${m[1]}`],
+    [/must be a number/,hi?"रकम संख्या में लिखें, जैसे 500":"Rakam number me likho, jaise 500"],
+    [/must be at least/,hi?"रकम बहुत कम है, बढ़ाकर लिखें":"Rakam bahut kam hai, badhakar likho"],
+    [/^Something went wrong/,t("genericError")],
+  ];
+  for(const [re,repl] of rules){const m=msg.match(re);if(m)return typeof repl==="function"?repl(m):repl;}
+  return msg;
+}
+
+let registerMode=false,page=1,business=null,currentView="dashboard",currentOrderId=null;
+
+function toast(ok,msg){
+  const el=document.createElement("div");
+  el.className="toast "+(ok?"ok":"bad");
+  el.setAttribute("role",ok?"status":"alert");
+  el.textContent=ok?`${t("done")} — ${msg}`:`${t("fail")} — ${msg}`;
+  el.onclick=()=>el.remove();
+  $("toasts").appendChild(el);
+  setTimeout(()=>el.remove(),4500);
+}
+/* Double-click guard: disable the button while its request is in flight. */
+async function busy(btn,fn){
+  if(btn){if(btn.disabled)return;btn.disabled=true;}
+  try{return await fn();}finally{if(btn)btn.disabled=false;}
+}
+const submitBtn=form=>form.querySelector("button.btn:not(.pwToggle)");
 
 function csrf(){return document.cookie.split("; ").find(c=>c.startsWith("csrf_token="))?.split("=")[1]||""}
 async function api(path,opts={}){
-  const r=await fetch(path,{headers:{"Content-Type":"application/json","X-CSRF-Token":csrf(),...(opts.headers||{})},...opts});
+  let r;
+  try{r=await fetch(path,{headers:{"Content-Type":"application/json","X-CSRF-Token":csrf(),...(opts.headers||{})},...opts});}
+  catch(e){throw new Error(t("networkError"));}
   const data=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(data.error?.message||"Something went wrong");
+  if(!r.ok)throw new Error(localizeError(data.error?.message||""));
   return data;
 }
+
+/* Number input: click/focus selects the whole value, so typing overwrites 0. */
+document.addEventListener("focusin",e=>{
+  if(e.target.matches&&e.target.matches('input[type="number"]'))e.target.select();
+});
+document.addEventListener("click",e=>{
+  if(e.target.matches&&e.target.matches('input[type="number"]'))e.target.select();
+  const link=e.target.closest?e.target.closest("[data-order]"):null;
+  if(link){e.preventDefault();loadOrderDetail(link.dataset.order);}
+});
+
+/* Password dikhao/chhupao */
+document.querySelectorAll(".pwToggle").forEach(b=>b.onclick=()=>{
+  const input=$(b.dataset.target);
+  input.type=input.type==="password"?"text":"password";
+  b.textContent=input.type==="password"?t("show"):t("hide");
+  input.focus();
+});
+
+function applyLang(){
+  document.documentElement.lang=lang==="hi"?"hi":"en";
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>el.placeholder=t(el.dataset.i18nPh));
+  document.querySelectorAll(".langSwitch button").forEach(b=>
+    b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
+  document.querySelectorAll(".pwToggle").forEach(b=>
+    b.textContent=$(b.dataset.target).type==="password"?t("show"):t("hide"));
+  /* Status filter options keep English values, labels follow the language. */
+  [...$("orderStatus").options].forEach(o=>{if(o.value)o.textContent=statusLabel(o.value);});
+  setAuthMode(registerMode);
+}
+document.querySelectorAll(".langSwitch button").forEach(b=>b.onclick=()=>{
+  lang=b.dataset.lang;localStorage.setItem("os_lang",lang);applyLang();
+  if(business){if(currentView==="orderDetail"&&currentOrderId)loadOrderDetail(currentOrderId);else show(currentView);}
+});
+
 function show(view){
+  currentView=view;
   document.querySelectorAll("nav button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.view===view));
   ["dashboard","orders","customers","newOrder","settings","orderDetail"].forEach(v=>
     $("view-"+v).classList.toggle("hidden",v!==view));
@@ -230,31 +477,33 @@ function show(view){
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.view));
 
 function badge(o){
-  if(o.overdue)return '<span class="badge overdue">Overdue</span>';
+  if(o.overdue)return `<span class="badge overdue">${esc(t("overdue"))}</span>`;
   const cls=o.status==="Ready"?"ready":o.status==="In Progress"?"progress":
     (o.status==="Delivered"||o.status==="Cancelled")?"done":"";
-  return `<span class="badge ${cls}">${esc(o.status)}</span>`;
+  return `<span class="badge ${cls}">${esc(statusLabel(o.status))}</span>`;
 }
 function orderTable(orders){
-  if(!orders.length)return '<p class="empty">No orders here yet.</p>';
-  return `<table><thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Delivery</th><th class="num">Balance</th></tr></thead><tbody>${
-    orders.map(o=>`<tr><td><a href="#" data-order="${o.id}">${esc(o.order_number)}</a><br>${esc(o.title)}</td>
-    <td>${esc(o.customer_name)}<br><small>${esc(o.customer_phone)}</small></td><td>${badge(o)}</td>
-    <td class="num">${esc(o.delivery_date||"—")}</td><td class="num">${inr(o.balance)}</td></tr>`).join("")}</tbody></table>`;
+  if(!orders.length)return `<p class="empty">${esc(t("noOrders"))}</p>`;
+  return `<div class="tablewrap"><table class="cards"><thead><tr><th>${esc(t("thOrder"))}</th><th>${esc(t("thCustomer"))}</th><th>${esc(t("thStatus"))}</th><th>${esc(t("thDelivery"))}</th><th class="num">${esc(t("thBalance"))}</th></tr></thead><tbody>${
+    orders.map(o=>`<tr><td data-label="${esc(t("thOrder"))}"><span><a href="#" data-order="${o.id}">${esc(o.order_number)}</a><br>${esc(o.title)}</span></td>
+    <td data-label="${esc(t("thCustomer"))}"><span>${esc(o.customer_name)}<br><small>${esc(o.customer_phone)}</small></span></td>
+    <td data-label="${esc(t("thStatus"))}">${badge(o)}</td>
+    <td class="num" data-label="${esc(t("thDelivery"))}">${esc(o.delivery_date||"—")}</td>
+    <td class="num" data-label="${esc(t("thBalance"))}">${inr(o.balance)}</td></tr>`).join("")}</tbody></table></div>`;
 }
-document.addEventListener("click",e=>{
-  const link=e.target.closest("[data-order]");
-  if(link){e.preventDefault();loadOrderDetail(link.dataset.order);}
-});
 
 async function loadDashboard(){
   try{
     const d=await api("/api/dashboard");
-    $("todayLine").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    /* d.today is the India-time date from the server (server clock is UTC). */
+    const locale=lang==="hi"?"hi-IN":"en-IN";
+    $("todayLine").textContent=new Date((d.today||"")+"T12:00:00+05:30")
+      .toLocaleDateString(locale,{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Kolkata"});
     $("stats").innerHTML=[
-      [d.active_orders,"active orders"],[d.counts["Ready"],"ready to deliver"],
-      [d.overdue_orders,"overdue"],[inr(d.outstanding_balance),"balance to collect"],
-    ].map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+      [d.active_orders,t("activeOrders"),""],[d.counts["Ready"],t("readyDeliver"),""],
+      [d.overdue_orders,t("overdue"),""],
+      [compactINR(d.outstanding_balance),t("balanceCollect"),inr(d.outstanding_balance)],
+    ].map(([v,l,title])=>`<div class="stat"${title?` title="${esc(title)}"`:""}><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
     $("upcoming").innerHTML=orderTable(d.upcoming_deliveries);
     $("recent").innerHTML=orderTable(d.recent_orders);
   }catch(err){$("appError").textContent=err.message}
@@ -266,122 +515,161 @@ async function loadOrders(){
   try{
     const d=await api("/api/orders?"+q);
     $("orderList").innerHTML=orderTable(d.items);
-    $("pageInfo").textContent=`Page ${d.page} · ${d.total} orders`;
+    $("pageInfo").textContent=t("pageInfo").replace("{page}",d.page).replace("{total}",d.total);
     $("prevPage").disabled=page<=1;$("nextPage").disabled=page*20>=d.total;
   }catch(err){$("appError").textContent=err.message}
 }
-$("orderFilterBtn").onclick=()=>{page=1;loadOrders()};
+$("orderFilterBtn").onclick=e=>busy(e.currentTarget,async()=>{page=1;await loadOrders();});
 $("prevPage").onclick=()=>{page--;loadOrders()};
 $("nextPage").onclick=()=>{page++;loadOrders()};
 
 async function loadOrderDetail(id){
+  currentOrderId=id;
   try{
     const o=await api("/api/orders/"+id);
     const wa=await api(`/api/orders/${id}/whatsapp`);
     const next={"New":["In Progress","Cancelled"],"In Progress":["Ready","Cancelled"],
       "Ready":["Delivered","In Progress","Cancelled"],"Delivered":[],"Cancelled":[]}[o.status];
+    /* One idempotency key per payment form: a retry after a network drop
+       reuses it, so the same payment can never be recorded twice. */
+    const payKey=crypto.randomUUID();
     $("view-orderDetail").innerHTML=`
       <h2>${esc(o.order_number)} — ${esc(o.title)}</h2>
       <p class="sub">${esc(o.customer_name)} · ${esc(o.customer_phone)} · ${badge(o)}</p>
-      <table><tbody>
-      <tr><td>Measurements / specifications</td><td>${esc(o.specifications||"—")}</td></tr>
-      <tr><td>Quantity × price</td><td class="num">${o.quantity} × ${inr(o.unit_price)}</td></tr>
-      <tr><td>Order total</td><td class="num">${inr(o.total_price)}</td></tr>
-      <tr><td>Paid</td><td class="num">${inr(o.amount_paid)}</td></tr>
-      <tr><td><strong>Balance due</strong></td><td class="num"><strong>${inr(o.balance)}</strong></td></tr>
-      <tr><td>Delivery date</td><td class="num">${esc(o.delivery_date||"—")}</td></tr>
-      </tbody></table>
-      <h3 style="margin:22px 0 10px">Payments</h3>
-      ${o.payments.length?`<table><thead><tr><th>Date</th><th>Method</th><th>Reference</th><th class="num">Amount</th></tr></thead>
-        <tbody>${o.payments.map(p=>`<tr><td class="num">${esc(p.paid_on)}</td><td>${esc(p.method)}</td>
-        <td>${esc(p.reference)}</td><td class="num">${inr(p.amount)}</td></tr>`).join("")}</tbody></table>`
-        :'<p class="empty">No payments recorded yet.</p>'}
+      <div class="tablewrap"><table><tbody>
+      <tr><td>${esc(t("specs"))}</td><td>${esc(o.specifications||"—")}</td></tr>
+      <tr><td>${esc(t("qtyPrice"))}</td><td class="num">${o.quantity} × ${inr(o.unit_price)}</td></tr>
+      <tr><td>${esc(t("orderTotal"))}</td><td class="num">${inr(o.total_price)}</td></tr>
+      <tr><td>${esc(t("paid"))}</td><td class="num">${inr(o.amount_paid)}</td></tr>
+      <tr><td><strong>${esc(t("balanceDue"))}</strong></td><td class="num"><strong>${inr(o.balance)}</strong></td></tr>
+      <tr><td>${esc(t("deliveryDate"))}</td><td class="num">${esc(o.delivery_date||"—")}</td></tr>
+      </tbody></table></div>
+      <h3 style="margin:22px 0 10px">${esc(t("payments"))}</h3>
+      ${o.payments.length?`<div class="tablewrap"><table class="cards"><thead><tr><th>${esc(t("thDate"))}</th><th>${esc(t("thMethod"))}</th><th>${esc(t("thReference"))}</th><th class="num">${esc(t("thAmount"))}</th></tr></thead>
+        <tbody>${o.payments.map(p=>`<tr><td class="num" data-label="${esc(t("thDate"))}">${esc(p.paid_on)}</td><td data-label="${esc(t("thMethod"))}">${esc(p.method)}</td>
+        <td data-label="${esc(t("thReference"))}">${esc(p.reference)}</td><td class="num" data-label="${esc(t("thAmount"))}">${inr(p.amount)}</td></tr>`).join("")}</tbody></table></div>`
+        :`<p class="empty">${esc(t("noPayments"))}</p>`}
       <form id="payForm" style="max-width:420px;margin-top:16px">
-        <label>Record payment (₹) — use minus for a refund<input id="payAmount" type="number" step="0.01" required></label>
-        <label>Method<select id="payMethod"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank transfer</option></select></label>
-        <p class="error" id="payError"></p><button class="btn">Save payment</button>
+        <label><span>${esc(t("recordPayment"))}</span><input id="payAmount" type="number" step="0.01" required></label>
+        <label><span>${esc(t("method"))}</span><select id="payMethod">
+          <option value="Cash">${esc(t("mCash"))}</option><option value="UPI">${esc(t("mUPI"))}</option>
+          <option value="Card">${esc(t("mCard"))}</option><option value="Bank transfer">${esc(t("mBank"))}</option></select></label>
+        <p class="error" id="payError"></p><button class="btn">${esc(t("savePayment"))}</button>
       </form>
-      <h3 style="margin:24px 0 10px">Move order</h3>
-      <div class="row">${next.map(s=>`<button class="btn quiet small" data-status="${s}">${s}</button>`).join("")||"<span>No further steps.</span>"}</div>
-      <h3 style="margin:24px 0 10px">Message the customer</h3>
+      <h3 style="margin:24px 0 10px">${esc(t("moveOrder"))}</h3>
+      <div class="row">${next.map(s=>`<button class="btn quiet small" data-status="${s}">${esc(statusLabel(s))}</button>`).join("")||`<span>${esc(t("noFurther"))}</span>`}</div>
+      <h3 style="margin:24px 0 10px">${esc(t("msgCustomer"))}</h3>
       <div class="notice"><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${esc(wa.message)}</pre></div>
-      <p style="margin-top:12px">${wa.url?`<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(wa.url)}">Open in WhatsApp</a>`:"No phone number for WhatsApp."}
-      <small> WhatsApp opens with the message ready — you press send.</small></p>
-      <p><button class="btn quiet small" id="backOrders">Back to orders</button>
-      <button class="btn quiet small" id="archiveOrder">Archive order</button></p>`;
+      <p style="margin-top:12px">${wa.url?`<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(wa.url)}">${esc(t("openWhatsApp"))}</a>`:esc(t("noPhoneWa"))}
+      <small> ${esc(t("waNote"))}</small></p>
+      <p><button class="btn quiet small" id="backOrders">${esc(t("backOrders"))}</button>
+      <button class="btn quiet small" id="archiveOrder">${esc(t("archiveOrder"))}</button></p>`;
     show("orderDetail");
     $("backOrders").onclick=()=>show("orders");
-    $("archiveOrder").onclick=async()=>{if(confirm("Archive this order?")){await api("/api/orders/"+id,{method:"DELETE"});show("orders")}};
-    document.querySelectorAll("[data-status]").forEach(b=>b.onclick=async()=>{
-      try{await api("/api/orders/"+id,{method:"PATCH",body:JSON.stringify({status:b.dataset.status})});loadOrderDetail(id)}
-      catch(err){$("appError").textContent=err.message}});
-    $("payForm").onsubmit=async e=>{e.preventDefault();
-      try{await api(`/api/orders/${id}/payments`,{method:"POST",
-        headers:{"Idempotency-Key":crypto.randomUUID()},
-        body:JSON.stringify({amount:$("payAmount").value,method:$("payMethod").value})});
+    $("archiveOrder").onclick=e=>busy(e.currentTarget,async()=>{
+      if(!confirm(t("archiveConfirm")))return;
+      try{await api("/api/orders/"+id,{method:"DELETE"});toast(true,t("doneArchive"));show("orders");}
+      catch(err){toast(false,err.message);$("appError").textContent=err.message;}
+    });
+    document.querySelectorAll("[data-status]").forEach(b=>b.onclick=()=>busy(b,async()=>{
+      try{await api("/api/orders/"+id,{method:"PATCH",body:JSON.stringify({status:b.dataset.status})});
+        toast(true,t("doneStatus").replace("{status}",statusLabel(b.dataset.status)));
         loadOrderDetail(id);}
-      catch(err){$("payError").textContent=err.message}};
+      catch(err){toast(false,err.message);$("appError").textContent=err.message;}}));
+    $("payForm").onsubmit=e=>{e.preventDefault();busy(submitBtn(e.target),async()=>{
+      try{await api(`/api/orders/${id}/payments`,{method:"POST",
+        headers:{"Idempotency-Key":payKey},
+        body:JSON.stringify({amount:$("payAmount").value,method:$("payMethod").value})});
+        e.target.reset();toast(true,t("donePayment"));loadOrderDetail(id);}
+      catch(err){$("payError").textContent=err.message;toast(false,err.message);}});};
   }catch(err){$("appError").textContent=err.message}
 }
 
 async function loadCustomers(){
   try{
     const d=await api("/api/customers?q="+encodeURIComponent($("custSearch").value));
-    $("custList").innerHTML=d.items.length?`<table><thead><tr><th>Name</th><th>Phone</th><th>Notes</th></tr></thead>
-      <tbody>${d.items.map(c=>`<tr><td>${esc(c.name)}</td><td class="num">${esc(c.phone)}</td><td>${esc(c.notes)}</td></tr>`).join("")}</tbody></table>`
-      :'<p class="empty">No customers yet. Add your first customer below.</p>';
+    $("custList").innerHTML=d.items.length?`<div class="tablewrap"><table class="cards"><thead><tr><th>${esc(t("thName"))}</th><th>${esc(t("thPhone"))}</th><th>${esc(t("thNotes"))}</th></tr></thead>
+      <tbody>${d.items.map(c=>`<tr><td data-label="${esc(t("thName"))}">${esc(c.name)}</td><td class="num" data-label="${esc(t("thPhone"))}">${esc(c.phone)}</td><td data-label="${esc(t("thNotes"))}">${esc(c.notes)}</td></tr>`).join("")}</tbody></table></div>`
+      :`<p class="empty">${esc(t("noCustomers"))}</p>`;
   }catch(err){$("appError").textContent=err.message}
 }
-$("custSearchBtn").onclick=loadCustomers;
-$("custForm").onsubmit=async e=>{e.preventDefault();$("custError").textContent="";
+$("custSearchBtn").onclick=e=>busy(e.currentTarget,loadCustomers);
+$("custForm").onsubmit=e=>{e.preventDefault();$("custError").textContent="";busy(submitBtn(e.target),async()=>{
   try{const c=await api("/api/customers",{method:"POST",body:JSON.stringify({
     name:$("custName").value,phone:$("custPhone").value,email:$("custEmail").value,notes:$("custNotes").value})});
-    e.target.reset();loadCustomers();
-    if(c.duplicate_warning)$("custError").textContent="Saved. Note: another customer already has this phone number.";
-  }catch(err){$("custError").textContent=err.message}};
+    e.target.reset();await loadCustomers();
+    toast(true,c.duplicate_warning?t("dupPhone"):t("doneCustomer"));
+    if(c.duplicate_warning)$("custError").textContent=t("dupPhone");
+  }catch(err){$("custError").textContent=err.message;toast(false,err.message);}});};
 
 async function loadCustomerOptions(){
-  const d=await api("/api/customers?page_size=100");
-  $("ordCustomer").innerHTML=d.items.map(c=>`<option value="${c.id}">${esc(c.name)} · ${esc(c.phone)}</option>`).join("")
-    ||'<option value="">Add a customer first</option>';
+  try{
+    const d=await api("/api/customers?page_size=100");
+    $("ordCustomer").innerHTML=d.items.map(c=>`<option value="${c.id}">${esc(c.name)} · ${esc(c.phone)}</option>`).join("")
+      ||`<option value="">${esc(t("addCustomerFirst"))}</option>`;
+  }catch(err){$("appError").textContent=err.message}
 }
-$("orderForm").onsubmit=async e=>{e.preventDefault();$("ordError").textContent="";
+$("orderForm").onsubmit=e=>{e.preventDefault();$("ordError").textContent="";busy(submitBtn(e.target),async()=>{
   try{const o=await api("/api/orders",{method:"POST",body:JSON.stringify({
     customer_id:Number($("ordCustomer").value),title:$("ordTitle").value,category:$("ordCategory").value,
     specifications:$("ordSpecs").value,quantity:Number($("ordQty").value),unit_price:$("ordUnit").value,
     advance_payment:$("ordAdvance").value||"0",delivery_date:$("ordDelivery").value||null,notes:$("ordNotes").value})});
-    e.target.reset();loadOrderDetail(o.id);
-  }catch(err){$("ordError").textContent=err.message}};
+    e.target.reset();toast(true,`${t("doneOrder")} (${o.order_number})`);loadOrderDetail(o.id);
+  }catch(err){$("ordError").textContent=err.message;toast(false,err.message);}});};
 
-$("bizForm").onsubmit=async e=>{e.preventDefault();
+$("bizForm").onsubmit=e=>{e.preventDefault();busy(submitBtn(e.target),async()=>{
   try{business=await api("/api/business",{method:"PUT",body:JSON.stringify({
     name:$("setName").value,phone:$("setPhone").value,address:$("setAddress").value,
     currency:"INR",timezone:"Asia/Kolkata"})});
-    $("bizName").textContent=business.name;$("setError").textContent="Saved.";
-  }catch(err){$("setError").textContent=err.message}};
+    $("bizName").textContent=business.name;$("setError").textContent="";
+    toast(true,t("doneSettings"));
+  }catch(err){$("setError").textContent=err.message;toast(false,err.message);}});};
 
 function enterApp(data){
   business=data.business;
   $("bizName").textContent=business.name;
   $("setName").value=business.name;$("setPhone").value=business.phone;$("setAddress").value=business.address;
   $("authView").classList.add("hidden");$("appView").classList.remove("hidden");
-  $("logoutBtn").classList.remove("hidden");show("dashboard");
+  $("topLogin").classList.add("hidden");$("topRegister").classList.add("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  $("authPass").value="";$("authPass2").value="";
+  show("dashboard");
 }
-$("authToggle").onclick=e=>{e.preventDefault();registerMode=!registerMode;
-  $("authTitle").textContent=registerMode?"Create your shop account":"Log in";
-  $("authSubmit").textContent=registerMode?"Create account":"Log in";
-  $("bizField").classList.toggle("hidden",!registerMode);
-  $("authToggle").textContent=registerMode?"Already have an account? Log in":"New shop? Create your account";};
-$("authForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="";
-  const btn=$("authSubmit");btn.disabled=true;
+function setAuthMode(register){
+  registerMode=register;
+  $("authTitle").textContent=register?t("createTitle"):t("login");
+  $("authSubmit").textContent=register?t("createAccount"):t("login");
+  $("bizField").classList.toggle("hidden",!register);
+  $("confirmField").classList.toggle("hidden",!register);
+  $("authPass2").required=register;
+  $("authPass").autocomplete=register?"new-password":"current-password";
+  $("authToggle").textContent=register?t("haveAccount"):t("newShop");
+}
+$("authToggle").onclick=e=>{e.preventDefault();setAuthMode(!registerMode);};
+$("topLogin").onclick=()=>{setAuthMode(false);$("authView").scrollIntoView({behavior:"smooth"});$("authEmail").focus();};
+$("topRegister").onclick=()=>{setAuthMode(true);$("authView").scrollIntoView({behavior:"smooth"});$("authBiz").focus();};
+$("authForm").onsubmit=e=>{e.preventDefault();$("authError").textContent="";busy($("authSubmit"),async()=>{
+  if(registerMode&&$("authPass").value!==$("authPass2").value){
+    $("authError").textContent=t("pwMismatch");toast(false,t("pwMismatch"));return;
+  }
   try{const data=await api(registerMode?"/api/auth/register":"/api/auth/login",{method:"POST",
     body:JSON.stringify(registerMode
-      ?{business_name:$("authBiz").value,email:$("authEmail").value,password:$("authPass").value}
+      ?{business_name:$("authBiz").value,email:$("authEmail").value,password:$("authPass").value,confirm_password:$("authPass2").value}
       :{email:$("authEmail").value,password:$("authPass").value})});
+    toast(true,registerMode?t("doneRegister"):t("doneLogin"));
     enterApp(data);
-  }catch(err){$("authError").textContent=err.message}finally{btn.disabled=false}};
-$("logoutBtn").onclick=async()=>{await api("/api/auth/logout",{method:"POST"});location.reload()};
+  }catch(err){$("authError").textContent=err.message;toast(false,err.message);}});};
+$("logoutBtn").onclick=e=>busy(e.currentTarget,async()=>{
+  try{await api("/api/auth/logout",{method:"POST"});}catch(err){/* session already gone */}
+  business=null;currentOrderId=null;
+  $("bizName").textContent="";
+  $("appView").classList.add("hidden");$("authView").classList.remove("hidden");
+  $("topLogin").classList.remove("hidden");$("topRegister").classList.remove("hidden");
+  $("logoutBtn").classList.add("hidden");
+  setAuthMode(false);toast(true,t("doneLogout"));
+});
 
+applyLang();
 api("/api/auth/me").then(enterApp).catch(()=>{});
 </script>
 </body>
