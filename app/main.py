@@ -8,6 +8,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -27,6 +28,14 @@ WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() in (
     "1", "true", "yes")
 SESSION_DAYS = 30
+IST = ZoneInfo("Asia/Kolkata")
+
+
+def today_ist() -> date:
+    """Today in India time. The server clock is UTC, so the server's own date would
+    lag a day behind India between midnight and 5:30 AM IST — overdue and
+    'today' must follow the shop's day, not the server's."""
+    return datetime.now(IST).date()
 
 app = FastAPI(title="OrderSaathi", version="1.0.0",
               description="Order management for Indian small businesses.")
@@ -43,13 +52,58 @@ async def http_error(request: Request, exc: HTTPException):
                         content={"error": {"code": exc.status_code, "message": str(exc.detail)}})
 
 
+FIELD_LABELS = {
+    "business_name": "Shop name", "email": "Email", "password": "Password",
+    "confirm_password": "Confirm password", "phone": "Phone", "name": "Name",
+    "title": "Order", "quantity": "Quantity", "unit_price": "Price per piece",
+    "total_price": "Order total", "advance_payment": "Advance received",
+    "delivery_date": "Delivery date", "amount": "Payment amount",
+    "customer_id": "Customer", "status": "Status", "method": "Method",
+    "notes": "Notes", "address": "Address", "category": "Category",
+    "specifications": "Measurements / specifications",
+}
+
+
+def clean_validation_message(err: dict) -> str:
+    """Turn a raw pydantic error into one plain sentence for the shop owner.
+    The screen must never show a raw error code or field jargon."""
+    loc = [str(p) for p in err.get("loc", []) if p != "body"]
+    field = loc[-1] if loc else ""
+    label = FIELD_LABELS.get(field, field.replace("_", " ").capitalize())
+    msg = str(err.get("msg", "")).removeprefix("Value error, ").strip()
+    etype = err.get("type", "")
+    ctx = err.get("ctx") or {}
+    if "Passwords do not match" in msg:
+        return msg
+    if msg.startswith("Enter a valid") or msg.startswith("Status must be"):
+        return msg
+    if etype == "missing":
+        return f"Please fill in: {label}" if label else "Please fill in all fields"
+    if etype == "string_too_short":
+        return f"{label} must be at least {ctx.get('min_length', '')} characters".replace("  ", " ")
+    if etype == "string_too_long":
+        return f"{label} is too long"
+    if etype in ("greater_than_equal", "greater_than"):
+        return f"{label} must be at least {ctx.get('ge', ctx.get('gt', 0))}"
+    if etype in ("less_than_equal", "less_than"):
+        return f"{label} is too large"
+    if "decimal" in etype or "float" in etype:
+        return f"{label} must be a number, like 500"
+    if "int" in etype:
+        return f"{label} must be a whole number"
+    if "date" in etype:
+        return f"{label} must be a date, like 2026-12-31"
+    if msg and "should" not in msg and "valid dictionary" not in msg:
+        return f"{label}: {msg}" if label else msg
+    return f"Please check: {label}" if label else "Please check the form and try again"
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, exc: RequestValidationError):
     first = exc.errors()[0] if exc.errors() else {}
-    field = ".".join(str(p) for p in first.get("loc", []) if p != "body")
-    message = first.get("msg", "Invalid input")
     return JSONResponse(status_code=422,
-                        content={"error": {"code": 422, "message": f"{field}: {message}" if field else message}})
+                        content={"error": {"code": 422,
+                                           "message": clean_validation_message(first)}})
 
 
 @app.exception_handler(Exception)
@@ -104,7 +158,7 @@ def order_out(db, o: Order) -> dict:
         "amount_paid": money(paid), "balance": money(Decimal(o.total_price) - paid),
         "status": o.status,
         "delivery_date": o.delivery_date.isoformat() if o.delivery_date else None,
-        "overdue": bool(o.delivery_date and o.delivery_date < date.today()
+        "overdue": bool(o.delivery_date and o.delivery_date < today_ist()
                         and o.status not in ("Delivered", "Cancelled")),
         "notes": o.notes, "archived": o.archived,
         "created_at": o.created_at.isoformat(), "updated_at": o.updated_at.isoformat(),
@@ -321,7 +375,7 @@ def list_orders(q: str = "", status: str = "", customer_id: int = 0,
     if customer_id:
         query = query.filter(Order.customer_id == customer_id)
     if overdue:
-        query = query.filter(Order.delivery_date < date.today(),
+        query = query.filter(Order.delivery_date < today_ist(),
                              Order.status.notin_(["Delivered", "Cancelled"]))
     if delivery_before:
         try:
@@ -453,7 +507,7 @@ def add_payment(order_id: int, data: PaymentIn, db: DBSession = Depends(get_db),
         raise HTTPException(422, "Refund cannot be more than payments received")
     payment = Payment(business_id=user.business_id, order_id=o.id, amount=data.amount,
                       method=data.method, reference=data.reference,
-                      paid_on=data.paid_on or date.today(),
+                      paid_on=data.paid_on or today_ist(),
                       idempotency_key=idempotency_key or None)
     db.add(payment)
     try:
@@ -477,7 +531,7 @@ def dashboard(db: DBSession = Depends(get_db), user: User = Depends(current_user
                                   Order.archived.is_(False))
     counts = {s: base.filter(Order.status == s).count()
               for s in ["New", "In Progress", "Ready", "Delivered", "Cancelled"]}
-    overdue = base.filter(Order.delivery_date < date.today(),
+    overdue = base.filter(Order.delivery_date < today_ist(),
                           Order.status.notin_(["Delivered", "Cancelled"])).count()
     active = base.filter(Order.status.notin_(["Delivered", "Cancelled"])).all()
     outstanding = sum((Decimal(o.total_price) - paid_total(db, o.id) for o in active),
@@ -486,10 +540,11 @@ def dashboard(db: DBSession = Depends(get_db), user: User = Depends(current_user
         Payment.business_id == user.business_id).scalar()
     recent = base.order_by(Order.updated_at.desc()).limit(5).all()
     upcoming = base.filter(
-        Order.delivery_date >= date.today(),
+        Order.delivery_date >= today_ist(),
         Order.status.notin_(["Delivered", "Cancelled"])
     ).order_by(Order.delivery_date.asc()).limit(5).all()
     return {
+        "today": today_ist().isoformat(),
         "counts": counts, "active_orders": len(active), "overdue_orders": overdue,
         "outstanding_balance": money(outstanding),
         "payments_collected": money(Decimal(str(collected))),

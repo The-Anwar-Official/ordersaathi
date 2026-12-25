@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 PHONE_RE = re.compile(r"^\+?[\d\s\-()]{7,20}$")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -23,7 +23,18 @@ class RegisterIn(BaseModel):
     business_name: str = Field(min_length=1, max_length=160)
     email: str = Field(max_length=254)
     password: str = Field(min_length=8, max_length=128)
+    # Optional so older API clients keep working; the web form always sends
+    # it and a mismatch is rejected here on the server, not only in the UI.
+    confirm_password: Optional[str] = Field(default=None, max_length=128)
     phone: str = Field(default="", max_length=20)
+
+    @model_validator(mode="after")
+    def passwords_match(self):
+        if (self.confirm_password is not None
+                and self.confirm_password != self.password):
+            raise ValueError(
+                "Passwords do not match. Please type the same password again")
+        return self
 
     @field_validator("email")
     @classmethod

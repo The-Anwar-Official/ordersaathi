@@ -26,7 +26,15 @@ Built by [Anwar Ali](https://github.com/The-Anwar-Official) ·
   upcoming deliveries
 - WhatsApp: generates a customer summary and a `wa.me` link; the owner
   reviews it and presses send — nothing is sent automatically
-- Mobile-first interface, no build chain, works on low-end phones
+- Mobile-first interface, no build chain, works on low-end phones; lists
+  become cards on small screens
+- English / हिन्दी / Roman language switch at the top, Login/Register at the
+  top right, show/hide password and confirm-password on register
+- A popup on every save ("✓ Done / ✕ Not done — reason") in the chosen
+  language; errors are plain sentences, never raw error codes
+- Dashboard money in short form (₹1.2K, ₹1.5L, ₹2.3Cr) with the exact amount
+  on hover and in every table/bill; dates follow India time (IST) even
+  though the server clock is UTC; double-clicks cannot create duplicates
 
 ## Tech stack
 
